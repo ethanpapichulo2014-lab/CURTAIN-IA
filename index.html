@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CURTAIN AI PRO</title>
+<style>
+body{background:#111;color:white;font-family:Arial;padding:15px;margin:0}
+h1{text-align:center;color:#00ffcc}
+#chat{max-width:700px;margin:auto;background:#222;padding:15px;border-radius:15px;min-height:300px}
+.msg{background:#333;padding:12px;border-radius:12px;margin:10px 0;white-space:pre-wrap}
+#box{max-width:700px;margin:15px auto;display:flex;gap:8px}
+input{flex:1;padding:14px;border-radius:20px;border:none;font-size:16px}
+button{padding:14px 20px;border-radius:20px;border:none;background:#00ffcc;font-weight:bold;cursor:pointer}
+#keybox{max-width:700px;margin:auto;text-align:center}
+#keybox input{width:80%;padding:10px;border-radius:10px;border:none;margin-bottom:10px}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<h1>⚡ CURTAIN AI PRO ⚡</h1>
+<p style="text-align:center">Preguntame lo que sea. Gratis.</p>
+
+<div id="keybox">
+<input id="apikey" type="password" placeholder="Pega aqui tu NUEVA API KEY de Google AI Studio">
+<br><small>Solo tu la ves, no se guarda en internet</small>
+</div>
+
+<div id="chat"><div class="msg"><b>CURTAIN AI:</b> Hola humano! Soy CURTAIN AI, sincera, clara, sin rodeos. Preguntame lo que sea.</div></div>
+<div id="box"><input id="texto" placeholder="Escribe tu pregunta..."><button onclick="hablar()">Enviar 🚀</button></div>
+
+<script>
+async function hablar(){
+  var key = document.getElementById("apikey").value.trim();
+  var input = document.getElementById("texto");
+  var chat = document.getElementById("chat");
+  var t = input.value.trim();
+  if(!t) return;
+  if(!key){ alert("Primero pega tu API KEY arriba"); return; }
+  chat.innerHTML += "<div class='msg'><b>Tu:</b> "+t+"</div>";
+  input.value = "";
+  chat.innerHTML += "<div class='msg' id='pensando'><b>CURTAIN AI:</b> Pensando...</div>";
+  window.scrollTo(0, document.body.scrollHeight);
+
+  try{
+    let res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+key, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({contents:[{parts:[{text:"Eres CURTAIN AI, sincera, clara, sin rodeos. Respondes lo que sea. Pregunta: "+t}]}]})
+    });
+    let data = await res.json();
+    document.getElementById("pensando").remove();
+    let respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || "Error: "+JSON.stringify(data).slice(0,300);
+    chat.innerHTML += "<div class='msg'><b>CURTAIN AI:</b> "+respuesta+"</div>";
+  }catch(e){
+    document.getElementById("pensando").remove();
+    chat.innerHTML += "<div class='msg'><b>CURTAIN AI:</b> Error: "+e+"</div>";
+  }
+  window.scrollTo(0, document.body.scrollHeight);
+}
+document.getElementById("texto").addEventListener("keydown", function(e){ if(e.key==="Enter") hablar(); });
+</script>
+</body>
+</html>

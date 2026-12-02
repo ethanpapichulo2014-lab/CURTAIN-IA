@@ -1,64 +1,122 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CURTAIN AI PRO</title>
-<style>
-body{background:#111;color:white;font-family:Arial;padding:15px;margin:0}
-h1{text-align:center;color:#00ffcc}
-#chat{max-width:700px;margin:auto;background:#222;padding:15px;border-radius:15px;min-height:300px}
-.msg{background:#333;padding:12px;border-radius:12px;margin:10px 0;white-space:pre-wrap}
-#box{max-width:700px;margin:15px auto;display:flex;gap:8px}
-input{flex:1;padding:14px;border-radius:20px;border:none;font-size:16px}
-button{padding:14px 20px;border-radius:20px;border:none;background:#00ffcc;font-weight:bold;cursor:pointer}
-#keybox{max-width:700px;margin:auto;text-align:center}
-#keybox input{width:80%;padding:10px;border-radius:10px;border:none;margin-bottom:10px}
-small{color:#aaa}
-</style>
 </head>
-<body>
-<h1>⚡ CURTAIN AI PRO ⚡</h1>
-<p style="text-align:center">Preguntame lo que sea. Gratis.</p>
+<body style="background:#1a1a1a;color:white;font-family:Arial;margin:0;padding:20px">
 
-<div id="keybox">
-<input id="apikey" type="password" placeholder="Pega aqui tu NUEVA API KEY de Google AI Studio">
-<br><small>Solo tu la ves, no se guarda en internet</small>
+<h1 style="text-align:center;color:#00ffcc">⚡ CURTAIN AI PRO ⚡</h1>
+<p style="text-align:center;color:#ccc">Pregunta lo que sea y crea imágenes. Sin clave.</p>
+
+<div style="max-width:600px;margin:20px auto;text-align:center">
+<button onclick="cambiar('chat')" style="padding:15px 25px;border-radius:15px;border:none;background:#00ffcc;font-weight:bold;font-size:18px">💬 CHAT</button>
+<button onclick="cambiar('imagen')" style="padding:15px 25px;border-radius:15px;border:none;background:#ff9900;font-weight:bold;font-size:18px">🎨 CREAR IMÁGENES</button>
 </div>
 
-<div id="chat"><div class="msg"><b>CURTAIN AI:</b> Hola humano! Soy CURTAIN AI, sincera, clara, sin rodeos. Preguntame lo que sea.</div></div>
-<div id="box"><input id="texto" placeholder="Escribe tu pregunta..."><button onclick="hablar()">Enviar 🚀</button></div>
+<div id="estilos" style="display:none;max-width:600px;margin:auto;text-align:center">
+<button onclick="estilo=', anime style'" style="padding:10px;border-radius:20px">🎌 Anime</button>
+<button onclick="estilo=', realistic photo'" style="padding:10px;border-radius:20px">📸 Realista</button>
+<button onclick="estilo=', video game style'" style="padding:10px;border-radius:20px">🎮 Videojuego</button>
+<button onclick="estilo=', 3d pixar style'" style="padding:10px;border-radius:20px">🧸 Pixar</button>
+</div>
+
+<div id="chat" style="max-width:600px;margin:20px auto;background:#2b2b2b;padding:15px;border-radius:15px">
+<div style="background:#444;padding:12px;border-radius:10px"><b>CURTAIN AI:</b> Hola! Pregúntame lo que sea.</div>
+</div>
+
+<form id="miForm" style="max-width:600px;margin:auto;display:flex;gap:10px">
+<input id="texto" placeholder="Escribe tu pregunta..." autocomplete="off" style="flex:1;padding:16px;border-radius:25px;border:none;font-size:18px">
+<button type="submit" style="padding:16px 20px;border-radius:25px;border:none;background:#00ffcc;font-weight:bold;font-size:16px">Enviar 🚀</button>
+</form>
 
 <script>
-async function hablar(){
-  var key = document.getElementById("apikey").value.trim();
-  var input = document.getElementById("texto");
-  var chat = document.getElementById("chat");
+var modo = 'chat';
+var estilo = '';
+function cambiar(m){
+  modo = m;
+  document.getElementById('estilos').style.display = (m === 'imagen' ? 'block' : 'none');
+  document.getElementById('texto').placeholder = (m === 'chat' ? 'Escribe tu pregunta...' : 'Describe tu imagen...');
+}
+
+// ESTA FUNCIÓN ES LA QUE HACE QUE TU PREGUNTA APAREZCA SIEMPRE
+function agregarMensaje(texto, quien){
+  var chat = document.getElementById('chat');
+  var div = document.createElement('div');
+  div.style.background = '#444';
+  div.style.padding = '12px';
+  div.style.borderRadius = '10px';
+  div.style.margin = '10px 0';
+  div.style.wordWrap = 'break-word';
+  div.innerHTML = '<b>' + quien + ':</b> ' + texto;
+  chat.appendChild(div);
+  window.scrollTo(0, document.body.scrollHeight);
+  return div;
+}
+
+function respuestaLocal(t){
+  var q = t.toLowerCase();
+  if(q.indexOf('fotosintesis') !== -1 || q.indexOf('fotosíntesis') !== -1) return 'La fotosíntesis es el proceso que usan las plantas para crear su comida. Con la luz del sol, el agua y el CO2, la planta produce oxígeno y glucosa. Por eso las plantas nos dan el oxígeno que respiramos. 🌿☀️';
+  if(q.indexOf('descubrio america') !== -1 || q.indexOf('descubrió') !== -1) return 'América fue descubierta por Cristóbal Colón el 12 de octubre de 1492. Venía de España buscando una ruta a Asia y llegó al Caribe. ⛵';
+  if(q.indexOf('quien eres') !== -1 || q.indexOf('quién eres') !== -1) return 'Soy CURTAIN AI PRO, tu IA sincera, clara y sin rodeos.';
+  if(q.indexOf('capital') !== -1 && q.indexOf('colombia') !== -1) return 'La capital de Colombia es Bogotá. 🇨🇴';
+  if(q.indexOf('chiste') !== -1) return '¿Por qué la computadora fue al doctor? Porque tenía un virus 😂 ¿Quieres otro?';
+  if(q.indexOf('messi') !== -1) return 'Lionel Messi es un futbolista argentino, ganó el Mundial de 2022 y 8 Balones de Oro.';
+  return null;
+}
+
+function hablar(e){
+  if(e) e.preventDefault();
+  var input = document.getElementById('texto');
   var t = input.value.trim();
   if(!t) return;
-  if(!key){ alert("Primero pega tu API KEY arriba"); return; }
-  chat.innerHTML += "<div class='msg'><b>Tu:</b> "+t+"</div>";
-  input.value = "";
-  chat.innerHTML += "<div class='msg' id='pensando'><b>CURTAIN AI:</b> Pensando...</div>";
-  window.scrollTo(0, document.body.scrollHeight);
 
-  try{
-    let res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+key, {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({contents:[{parts:[{text:"Eres CURTAIN AI, sincera, clara, sin rodeos. Respondes lo que sea. Pregunta: "+t}]}]})
-    });
-    let data = await res.json();
-    document.getElementById("pensando").remove();
-    let respuesta = data.candidates?.[0]?.content?.parts?.[0]?.text || "Error: "+JSON.stringify(data).slice(0,300);
-    chat.innerHTML += "<div class='msg'><b>CURTAIN AI:</b> "+respuesta+"</div>";
-  }catch(e){
-    document.getElementById("pensando").remove();
-    chat.innerHTML += "<div class='msg'><b>CURTAIN AI:</b> Error: "+e+"</div>";
+  // 1. PRIMERO MUESTRO TU PREGUNTA, ANTES DE CUALQUIER COSA
+  agregarMensaje(t, 'Tu');
+  input.value = "";
+  input.focus();
+
+  if(modo === 'imagen'){
+    var url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(t + estilo) + "?width=512&height=512&seed=" + Math.floor(Math.random()*100000) + "&nologo=true";
+    var d = agregarMensaje('Aquí está tu imagen:<br><img src="' + url + '" style="width:100%;border-radius:10px;margin-top:10px"><br><a href="' + url + '" target="_blank" style="color:#00ffcc">⬇️ Descargar</a>', 'CURTAIN AI');
+    return;
   }
-  window.scrollTo(0, document.body.scrollHeight);
+
+  var local = respuestaLocal(t);
+  if(local){ agregarMensaje(local, 'CURTAIN AI'); return; }
+
+  var bajo = t.toLowerCase();
+  if(bajo.indexOf('hola') !== -1){ agregarMensaje('Hola! Todo bien 😎 ¿Qué quieres que te ayude?', 'CURTAIN AI'); return; }
+
+  var solo = bajo.replace(/cuanto es|cuánto es|\?|=/g,'').trim();
+  if(/^[0-9\s\+\-\*\/\(\)\.x]+$/.test(solo) && /[0-9]/.test(solo)){
+    var r = eval(solo.replace(/x/g,'*'));
+    agregarMensaje(t + ' = <b>' + r + '</b>', 'CURTAIN AI');
+    return;
+  }
+
+  var esperando = agregarMensaje('Pensando...', 'CURTAIN AI');
+
+  var tema = t.replace(/quien|quién|que es|qué es|cuando|donde|\?/gi,'').trim();
+  fetch("https://es.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(tema)).then(function(r){ return r.json(); }).then(function(d){
+    if(d && d.extract && d.extract.length > 40){
+      esperando.innerHTML = '<b>CURTAIN AI:</b> ' + d.extract.substring(0, 600) + ' <br><br>📚 Fuente: Wikipedia';
+      return;
+    }
+    return fetch("https://text.pollinations.ai/" + encodeURIComponent("Eres CURTAIN AI, responde todo en español, claro y sin rodeos. Pregunta: " + t)).then(function(r2){ return r2.text(); }).then(function(txt){
+      if(!txt || txt.indexOf('{"error"') !== -1 || txt.toLowerCase().indexOf('free limit') !== -1){
+        esperando.innerHTML = '<b>CURTAIN AI:</b> Estoy un poquito lleno ahora, espera 10 segundos y pregúntame de nuevo.';
+      } else {
+        esperando.innerHTML = '<b>CURTAIN AI:</b> ' + txt;
+      }
+    });
+  }).catch(function(){
+    esperando.innerHTML = '<b>CURTAIN AI:</b> No pude conectarme, intenta de nuevo.';
+  });
 }
-document.getElementById("texto").addEventListener("keydown", function(e){ if(e.key==="Enter") hablar(); });
+
+document.getElementById('miForm').addEventListener('submit', hablar);
 </script>
 </body>
 </html>
